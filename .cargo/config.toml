@@ -1,0 +1,7 @@
+[alias]
+xtask = "run --quiet --package xtask --"
+
+# macroquad's browser functions come from the page's JavaScript at run time.
+# Recent Rust versions refuse undefined symbols unless told to import them.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--allow-undefined"]
