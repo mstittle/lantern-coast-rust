@@ -37,8 +37,9 @@ fn card_text(w: &World) -> Option<(&'static str, String, &'static str)> {
         Phase::Play => return None,
         Phase::Title => (
             "Lantern Coast",
-            "Meteors are falling on the village. Click or tap the sky to launch a lantern flare from the nearest \
-             lighthouse. Its glow burns up any meteor it touches. Lead your shots, and watch for meteors that split."
+            "Meteors are falling on the village. Click or tap the sky, and the lighthouse cat sends up a lantern flare from \
+             the nearest lighthouse. Its glow burns up any meteor it touches. Aim ahead of them, and watch for meteors \
+             that split."
                 .into(),
             "Start",
         ),

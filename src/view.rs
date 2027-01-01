@@ -2,6 +2,7 @@
 //! playfield units.
 use crate::config::{H, W};
 use macroquad::{miniquad::window::dpi_scale, prelude::*};
+use std::f32::consts::TAU;
 
 pub struct Fonts { pub medium: Font, pub bold: Font }
 
@@ -132,4 +133,44 @@ pub fn quad(p: [(f32, f32); 4], color: Color) {
     let [a, b, c, d] = p.map(|(x, y)| vec2(x, y));
     draw_triangle(a, b, c, color);
     draw_triangle(a, c, d, color);
+}
+
+/// Fills an outline that can be seen whole from `center`. Nothing overlaps, so
+/// it also works with see-through colors.
+pub fn blob(center: Vec2, outline: impl Iterator<Item = Vec2>, color: Color) {
+    let mut points = vec![(center, color)];
+    points.extend(outline.map(|p| (p, color)));
+    let n = points.len() as u16 - 1;
+    mesh(points, (0..n).flat_map(|i| [0, 1 + i, 1 + (i + 1) % n]).collect());
+}
+
+/// Points along an arc, from one angle to another.
+pub fn arc(x: f32, y: f32, rx: f32, ry: f32, from: f32, to: f32, steps: u32) -> impl Iterator<Item = Vec2> {
+    (0..=steps).map(move |i| {
+        let a = from + (to - from) * i as f32 / steps as f32;
+        vec2(x + a.cos() * rx, y + a.sin() * ry)
+    })
+}
+
+pub fn ellipse(x: f32, y: f32, rx: f32, ry: f32, color: Color) {
+    blob(vec2(x, y), arc(x, y, rx, ry, 0.0, TAU, 32), color);
+}
+
+/// A line through the points, with round joints and ends. Needs a solid color.
+pub fn stroke(points: impl IntoIterator<Item = Vec2>, width: f32, color: Color) {
+    let mut last: Option<Vec2> = None;
+    for p in points {
+        if let Some(l) = last { draw_line(l.x, l.y, p.x, p.y, width, color); }
+        disc(p.x, p.y, width / 2.0, color);
+        last = Some(p);
+    }
+}
+
+/// Points along a cubic curve.
+pub fn curve(a: Vec2, b: Vec2, c: Vec2, d: Vec2) -> impl Iterator<Item = Vec2> {
+    (0..=12).map(move |i| {
+        let t = i as f32 / 12.0;
+        let u = 1.0 - t;
+        a * (u * u * u) + b * (3.0 * u * u * t) + c * (3.0 * u * t * t) + d * (t * t * t)
+    })
 }

@@ -1,6 +1,7 @@
 //! Lantern Coast, a small missile-defense style game. This file opens the
 //! window, reads the controls and runs the frame loop.
 mod audio;
+mod cat;
 mod config;
 mod host;
 mod render;
@@ -72,6 +73,7 @@ async fn main() {
     });
 
     let fonts = Fonts::load();
+    let mut keeper = cat::Keeper::new();
     let mut pointer = Pointer { at: vec2(400.0, 200.0), mouse: mouse_position(), held: HashSet::new() };
     let mut button: Option<Rect> = None;
     let mut icon = CursorIcon::Default;
@@ -118,17 +120,20 @@ async fn main() {
         }
 
         world.update(get_frame_time().min(0.05) as f64);
+        let mut fired = false;
         for e in std::mem::take(&mut world.events) {
+            fired |= e == Event::Fire;
             if let Some(s) = sound { s.play(e); }
             if e == Event::GameOver && world.score > best {
                 best = world.score;
                 host::save_best(best);
             }
         }
+        keeper.update(&world, pointer.at, get_frame_time().min(0.05), fired);
         host::keep(world.snapshot());
 
         clear_background(Color::from_hex(0x081c22));
-        render::draw(&world, view, &fonts, pointer.at, get_time() as f32);
+        render::draw(&world, view, &fonts, pointer.at, get_time() as f32, &keeper);
         view.apply(Vec2::ZERO);
         // On a phone the card needs the whole view.
         if world.phase == Phase::Play || view.scale > 0.6 { ui::hud(&world, best, view, &fonts); }

@@ -23,6 +23,7 @@ flowchart LR
 | `src/world.rs` | Game state and rules, and the tests |
 | `src/config.rs` | Sizes, positions, scoring and the difficulty curve |
 | `src/render.rs` | Draws the scene |
+| `src/cat.rs` | The tuxedo cat who keeps the lighthouses; for show, with no effect on the rules |
 | `src/ui.rs` | Score line, and the start, pause and game-over card |
 | `src/view.rs` | Fits the game to the window; text and shape helpers |
 | `src/audio.rs` | Sound effects, synthesized at startup |

@@ -1,4 +1,5 @@
 //! Draws the world.
+use crate::cat::Keeper;
 use crate::config::{GROUND as GROUND64, H as H64, TOWER_KEYS, W as W64};
 use crate::view::*;
 use crate::world::{Home, Phase, Tint, Tower, World};
@@ -16,13 +17,14 @@ pub const INK: u32 = 0xf4efe4;
 const SEA: u32 = 0x3fb6a8;
 const EMBER: u32 = 0xffb38a;
 
-pub fn draw(w: &World, view: View, fonts: &Fonts, cursor: Vec2, now: f32) {
+pub fn draw(w: &World, view: View, fonts: &Fonts, cursor: Vec2, now: f32, keeper: &Keeper) {
     let jolt = || rand::gen_range(-0.5, 0.5) * w.shake as f32;
     view.apply(vec2(jolt(), jolt()));
     sky(w);
     shore(now);
     for h in &w.homes { home(h, now); }
     for (t, key) in w.towers.iter().zip(TOWER_KEYS) { tower(t, key, view, fonts); }
+    keeper.draw(w, now);
     meteors(w);
     flares(w);
     blooms(w);

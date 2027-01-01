@@ -1,7 +1,7 @@
 # Lantern Coast, Rust edition
 
 A small missile-defense style game. Meteors fall on a seaside village at night,
-and you launch lantern flares from three lighthouses to burn them up. It is a
+and a tuxedo cat helps you launch lantern flares from three lighthouses to burn them up. It is a
 port of the TypeScript version in `../lantern-coast` to Rust with
 [macroquad](https://github.com/not-fl3/macroquad), and runs as a desktop app and,
 through WebAssembly, in the browser.
